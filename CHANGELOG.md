@@ -1,5 +1,7 @@
 # Changelog
 
+- 2026-12-06
+  - Continuous integration (CI) pins the Snyk command-line tool 1.1309.1 (by version and checksum) in place of 1.1308.4, the newest releases the CI runners can install. Found internally from backlog item 637.
 - 2026-12-05
   - The repository is licensed under the BSD 3-Clause license, like the account's other repositories; it had no `LICENSE` file. The README's Licenses section names it and the licenses of the actions the workflows download. Found internally from backlog item 712.
 - 2026-11-23
