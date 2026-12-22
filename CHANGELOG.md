@@ -1,5 +1,7 @@
 # Changelog
 
+- 2026-12-22
+  - The Tool drift workflow compares a `PROMETHEUS_VERSION` pin, which installs `promtool`, with the latest release of prometheus/prometheus and opens an issue when it falls behind; it only warned that the pin had no known upstream. Found internally from backlog item 825.
 - 2026-12-06
   - Continuous integration (CI) pins the Snyk command-line tool 1.1309.1 (by version and checksum) in place of 1.1308.4, the newest releases the CI runners can install. Found internally from backlog item 637.
 - 2026-12-05

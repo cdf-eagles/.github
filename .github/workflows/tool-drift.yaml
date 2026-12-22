@@ -36,6 +36,7 @@ jobs:
               TOFU) echo opentofu/opentofu ;;
               TFLINT) echo terraform-linters/tflint ;;
               SNYK) echo snyk/cli ;;
+              PROMETHEUS) echo prometheus/prometheus ;;
               *) return 1 ;;
             esac
           }
