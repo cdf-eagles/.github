@@ -1,5 +1,7 @@
 # Changelog
 
+- 2026-12-23
+  - The README is cut to what the account's repositories share and how to call the Tool drift workflow. What that workflow checks moves to `docs/tool-drift.md`, and this repository's own checks to `docs/development.md`. The README shows badges for the continuous integration (CI) workflow and the license. Found internally from backlog item 849.
 - 2026-12-22
   - The Tool drift workflow compares a `PROMETHEUS_VERSION` pin, which installs `promtool`, with the latest release of prometheus/prometheus and opens an issue when it falls behind; it only warned that the pin had no known upstream. Found internally from backlog item 825.
 - 2026-12-06

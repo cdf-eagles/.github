@@ -1,14 +1,18 @@
 # .github
 
-Default community health files for the account's public repositories. `SECURITY.md` applies to every repository that has no security policy of its own.
+[![CI](https://github.com/cdf-eagles/.github/actions/workflows/ci.yaml/badge.svg)](https://github.com/cdf-eagles/.github/actions/workflows/ci.yaml)
+[![License](https://img.shields.io/github/license/cdf-eagles/.github)](LICENSE)
 
-## Tool drift
+Two things this account's repositories share:
 
-`.github/workflows/tool-drift.yaml` is a reusable workflow for the account's repositories. A repository's weekly CI run calls it; it reads every `<TOOL>_VERSION` pin in that repository's workflows (gitleaks, actionlint, terraform-docs, nfpm, OpenTofu as `TOFU_VERSION`, tflint, the Snyk CLI as `SNYK_VERSION`, and Prometheus, for its `promtool`, as `PROMETHEUS_VERSION`), compares it with the tool's latest release, and opens or updates one issue per tool that is behind. Tools whose version lives in a manifest that Dependabot reads are not pinned this way and are not checked here.
+- **The default security policy.** [`SECURITY.md`](SECURITY.md) applies to each public repository that has none of its own.
+- **The Tool drift workflow**, which opens an issue when a tool pinned in a workflow falls behind its latest release.
 
-Language runtimes are checked by their supported line rather than a GitHub release: `PYTHON_VERSION` and `NODE_VERSION` pins, pinned to a full patch release, and the Go version in `go.mod` (its `toolchain` line when it has one, otherwise its `go` line). For each, the workflow reads the line's entry on [endoflife.date](https://endoflife.date) and opens an issue when a newer patch release of the line exists, when the line is within `EOL_WARN_DAYS` (183) days of its end of life, or when the line has reached it. A `PHP_VERSION` pin names the runner image's PHP, which the repository's own CI checks, so it is skipped. A lookup that fails is an error and fails the job after every other pin has been checked.
+[Tool drift](docs/tool-drift.md) lists what the workflow checks, [Development](docs/development.md) covers this repository's checks, and the [changelog](CHANGELOG.md) lists what changed.
 
-A repository calls it from a job that runs only on the schedule:
+## Use Tool drift
+
+Call it from a job that runs only on the schedule, in the repository's weekly run:
 
 ```yaml
   tool-drift:
@@ -19,12 +23,6 @@ A repository calls it from a job that runs only on the schedule:
       issues: write
     uses: cdf-eagles/.github/.github/workflows/tool-drift.yaml@<commit SHA>  # <tag>
 ```
-
-## Checks
-
-`pre-commit run --all-files` runs the same hooks as CI. `pre-commit install` installs them at commit and push time; the push hook runs gitleaks over the commits being pushed.
-
-CI's `Snyk` job tests the Python tools pinned in `ci/requirements.txt` and fails on any high or critical dependency issue, a scan error, or a missing `SNYK_TOKEN` secret. The secret is set both as an Actions secret and as a Dependabot secret, because Dependabot's pull requests cannot read Actions secrets; the Snyk CLI is pinned with its checksum in `.github/workflows/ci.yaml`.
 
 ## Licenses
 
