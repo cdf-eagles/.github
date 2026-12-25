@@ -43,6 +43,6 @@ The continuous integration (CI) workflow, `.github/workflows/ci.yaml`, runs on p
 
 ### Package cooldown
 
-CI installs no Python package released less than seven days ago: `PIP_UPLOADED_PRIOR_TO` in `ci.yaml` covers `ci/requirements.txt`, its dependencies, and the pre-commit hooks written in Python. Dependabot's version updates wait the same seven days.
+CI installs no Python package released less than seven days ago: `PIP_UPLOADED_PRIOR_TO` in `ci.yaml` covers `ci/requirements.txt`, its dependencies, and the dependencies of the pre-commit hooks written in Python. Dependabot's version updates wait the same seven days.
 
-Dependabot's security updates do not wait, so CI fails on one until the release is seven days old. To merge it sooner, push a commit to its branch that sets `PIP_UPLOADED_PRIOR_TO` to `P0D` in `ci.yaml`, and restore `P7D` after the merge.
+Dependabot's security updates do not wait, so CI fails on one for a Python package until the release is seven days old. To merge it sooner, push a commit to its branch that sets `PIP_UPLOADED_PRIOR_TO` to `P0D` in `ci.yaml`, and restore `P7D` once the release is seven days old.
