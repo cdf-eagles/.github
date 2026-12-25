@@ -2,7 +2,8 @@
 
 - 2026-12-25
   - Every workflow, the reusable Tool drift workflow included, runs on GitHub's Ubuntu 26.04 image instead of Ubuntu 24.04. `.github/actionlint.yaml` declares the `ubuntu-26.04` label, which actionlint v1.7.12 does not know yet. Found internally from backlog item 664.
-  - Continuous integration (CI) installs no Python package released less than seven days ago, dependencies and pre-commit's Python hooks included, so a compromised release has a week to be found before CI runs it. Dependabot's version updates wait the same seven days, and `docs/development.md` says how to merge a security update sooner. Found internally from backlog item 861.
+  - Continuous integration (CI) installs no Python package released less than seven days ago, dependencies and those of pre-commit's Python hooks included, so a compromised release has a week to be found before CI runs it. Dependabot's version updates wait the same seven days, and `docs/development.md` says how to merge a security update sooner. Found internally from backlog item 861.
+  - `docs/development.md` says to restore the wait once the release is seven days old. Restored right after the merge, it would fail CI on `main`. Found internally from backlog item 861.
 - 2026-12-23
   - The README is cut to what the account's repositories share and how to call the Tool drift workflow. What that workflow checks moves to `docs/tool-drift.md`, and this repository's own checks to `docs/development.md`. The README shows badges for the continuous integration (CI) workflow and the license. Found internally from backlog item 849.
 - 2026-12-22
