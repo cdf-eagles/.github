@@ -7,6 +7,7 @@ Pull requests are squash merged into `main`. Name branches `<type>/<short-descri
 ## Checks
 
 ```sh
+export PIP_UPLOADED_PRIOR_TO=P7D
 python3 -m venv .venv
 .venv/bin/pip install -r ci/requirements.txt
 export PATH="$PWD/.venv/bin:$PATH"
@@ -39,3 +40,9 @@ The continuous integration (CI) workflow, `.github/workflows/ci.yaml`, runs on p
 | Actions | `.github/workflows/` | Dependabot |
 | gitleaks and the Snyk command-line tool, each with its checksum | `ci.yaml` | Hand |
 | Python | `ci.yaml` | Hand |
+
+### Package cooldown
+
+CI installs no Python package released less than seven days ago: `PIP_UPLOADED_PRIOR_TO` in `ci.yaml` covers `ci/requirements.txt`, its dependencies, and the pre-commit hooks written in Python. Dependabot's version updates wait the same seven days.
+
+Dependabot's security updates do not wait, so CI fails on one until the release is seven days old. To merge it sooner, push a commit to its branch that sets `PIP_UPLOADED_PRIOR_TO` to `P0D` in `ci.yaml`, and restore `P7D` after the merge.

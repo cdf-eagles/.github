@@ -24,11 +24,13 @@ env:
   SNYK_VERSION: 1.1309.1
   SNYK_SHA256: 728976a87371c5c631bd51a2d6f7d8dfcdcb59033cb020894c2ea85acb498d15
   PYTHON_VERSION: "3.13.18"
+  # pip skips packages less than seven days old; pre-commit's pip reads this too.
+  PIP_UPLOADED_PRIOR_TO: P7D
 
 jobs:
   lint:
     name: Lint
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 15
     steps:
       - name: Check out code
@@ -61,7 +63,7 @@ jobs:
 
   secrets:
     name: Secret scan
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 15
     steps:
       - name: Check out the full history
@@ -89,7 +91,7 @@ jobs:
 
   snyk:
     name: Snyk
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 15
     steps:
       - name: Check out code
