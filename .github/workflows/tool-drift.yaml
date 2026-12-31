@@ -30,7 +30,6 @@ jobs:
           upstream_of() {
             case "$1" in
               GITLEAKS) echo gitleaks/gitleaks ;;
-              ACTIONLINT) echo rhysd/actionlint ;;
               TERRAFORM_DOCS) echo terraform-docs/terraform-docs ;;
               NFPM) echo goreleaser/nfpm ;;
               TOFU) echo opentofu/opentofu ;;

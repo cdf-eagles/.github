@@ -10,7 +10,6 @@ Compared with the latest GitHub release:
 
 | Pin | Tool |
 |---|---|
-| `ACTIONLINT_VERSION` | actionlint |
 | `GITLEAKS_VERSION` | gitleaks |
 | `NFPM_VERSION` | nFPM |
 | `PROMETHEUS_VERSION` | Prometheus, for its `promtool` |

@@ -1,5 +1,7 @@
 # Changelog
 
+- 2026-12-30
+  - The workflow files are checked by arbitre v3.2.0, a maintained fork of actionlint, instead of actionlint, because actionlint has had no commit since April 2026. The checks stay the same, plus about 15 that only arbitre has. arbitre knows the Ubuntu 26.04 runner labels, so `.github/actionlint.yaml` is removed. The Tool drift workflow no longer looks up an `ACTIONLINT_VERSION` pin, because no repository has one. Until 2027-01-03, the job's hooks step accepts Python packages uploaded before 2026-12-27, because this release is less than seven days old. Found internally from backlog item 345.
 - 2026-12-25
   - Every workflow, the reusable Tool drift workflow included, runs on GitHub's Ubuntu 26.04 image instead of Ubuntu 24.04. `.github/actionlint.yaml` declares the `ubuntu-26.04` label, which actionlint v1.7.12 does not know yet. Found internally from backlog item 664.
   - Continuous integration (CI) installs no Python package released less than seven days ago, dependencies and those of pre-commit's Python hooks included, so a compromised release has a week to be found before CI runs it. Dependabot's version updates wait the same seven days, and `docs/development.md` says how to merge a security update sooner. Found internally from backlog item 861.
