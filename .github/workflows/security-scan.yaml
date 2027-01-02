@@ -74,7 +74,8 @@ jobs:
 
       # Fails on a finding of a security rule whose authors give it medium or
       # high confidence. An accepted finding carries "nosemgrep: <rule>" and a
-      # reason on the line above it.
+      # reason on the line above it, or has a line in the file below, which fails
+      # the job once it matches nothing.
       - name: Opengrep (source code)
         if: ${{ !cancelled() }}
         run: |
@@ -89,11 +90,38 @@ jobs:
           "${RUNNER_TEMP}/scan/bin/opengrep" scan "${configs[@]}" --quiet --json-output "$report" . >/dev/null
           jq -e '.paths.scanned | length > 0' "$report" >/dev/null
           jq -r '"scanned \(.paths.scanned | length) files; \(.errors | length) parsed only in part"' "$report"
-          findings=$(jq -r '.results[]
+          accepted=.github/opengrep-accepted.txt
+          lines=""
+          if [ -f "$accepted" ]; then lines=$(grep -vE '^[[:space:]]*(#|$)' "$accepted" || true); fi
+          bad=$(printf '%s\n' "$lines" | awk 'NF > 0 && NF < 3')
+          if [ -n "$bad" ]; then
+            printf '%s\n' "$bad"
+            echo "::error::${accepted}: each line needs a path, a rule, and a reason"
+            exit 1
+          fi
+          all=$(jq -r '.results[]
             | select(.extra.metadata.category == "security"
                 and (.extra.metadata.confidence | IN("MEDIUM", "HIGH"))
                 and .extra.severity != "INFO")
-            | "FINDING \(.path):\(.start.line) \(.check_id | split(".") | last) (\(.extra.metadata.confidence | ascii_downcase) confidence)"' "$report")
+            | "\(.path | ltrimstr("./"))\t\(.check_id | split(".") | last)\t\(.start.line)\t\(.extra.metadata.confidence | ascii_downcase)"' "$report")
+          pairs=$(printf '%s\n' "$all" | cut -f1,2)
+          stale=0
+          while read -r path rule reason; do
+            if [ -z "$path" ]; then continue; fi
+            if grep -qxF "${path}"$'\t'"${rule}" <<<"$pairs"; then
+              echo "ACCEPTED ${path} ${rule}: ${reason}"
+            else
+              echo "STALE ${path} ${rule}"
+              stale=1
+            fi
+          done <<<"$lines"
+          findings=$(awk -F '\t' 'NR == FNR { split($0, f, " "); ok[f[1] FS f[2]] = 1; next }
+            NF > 1 && !(($1 FS $2) in ok) { printf "FINDING %s:%s %s (%s confidence)\n", $1, $3, $2, $4 }' \
+            <(printf '%s\n' "$lines") <(printf '%s\n' "$all"))
+          if [ "$stale" = 1 ]; then
+            echo "::error::${accepted} has lines that match no finding; remove them"
+            exit 1
+          fi
           if [ -n "$findings" ]; then
             printf '%s\n' "$findings"
             echo "::error::Opengrep findings: $(printf '%s\n' "$findings" | wc -l)"
