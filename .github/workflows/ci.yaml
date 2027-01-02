@@ -93,8 +93,14 @@ jobs:
       - name: Run gitleaks over the history of the checked-out commit
         run: '"${RUNNER_TEMP}/gitleaks" git --no-banner --redact --verbose --log-opts="HEAD" .'
 
+  security-scan:
+    name: Security scan
+    uses: ./.github/workflows/security-scan.yaml
+
+  # Weekly and by hand only: the security scan above covers pull requests.
   snyk:
     name: Snyk
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-26.04
     timeout-minutes: 15
     steps:
@@ -127,9 +133,7 @@ jobs:
           "${RUNNER_TEMP}/snyk" --version
 
       # Fails on any high or critical issue in the CI tool pins, on a scan
-      # error, and when ci/requirements.txt is missing, so the required check
-      # fails closed. Dependabot pull requests read SNYK_TOKEN from the
-      # Dependabot secrets.
+      # error, and when ci/requirements.txt or SNYK_TOKEN is missing.
       - name: Fail on high or critical dependency issues
         env:
           SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
@@ -150,3 +154,13 @@ jobs:
       contents: read
       issues: write
     uses: ./.github/workflows/tool-drift.yaml
+
+  weekly-report:
+    name: Weekly report
+    if: ${{ !cancelled() && github.event_name == 'schedule' }}
+    needs: [security-scan, snyk]
+    permissions:
+      issues: write
+    uses: ./.github/workflows/weekly-report.yaml
+    with:
+      failed: ${{ contains(needs.*.result, 'failure') }}

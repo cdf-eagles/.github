@@ -24,6 +24,8 @@ jobs:
           GH_REPO: ${{ github.repository }}
           # A runtime line this many days or fewer from its end of life opens an issue.
           EOL_WARN_DAYS: 183
+          # A pinned commit of the Opengrep rules older than this opens an issue.
+          RULES_WARN_DAYS: 90
         run: |
           set -eu
           # Release binaries: compared with the upstream's latest GitHub release.
@@ -36,6 +38,10 @@ jobs:
               TFLINT) echo terraform-linters/tflint ;;
               SNYK) echo snyk/cli ;;
               PROMETHEUS) echo prometheus/prometheus ;;
+              OPENGREP) echo opengrep/opengrep ;;
+              OSV_SCANNER) echo google/osv-scanner ;;
+              TRIVY) echo aquasecurity/trivy ;;
+              SYFT) echo anchore/syft ;;
               *) return 1 ;;
             esac
           }
@@ -177,4 +183,22 @@ jobs:
           done <<EOF
           $pins
           EOF
+
+          # The Opengrep rules have no releases, so the age of their pin counts.
+          rules=$(find .github/workflows -name '*.y*ml' -exec sed -n \
+            's/^[[:space:]]*SEMGREP_RULES_COMMIT:[[:space:]]*\([0-9a-f]\{40\}\)[[:space:]]*$/\1/p' {} + | sort -u)
+          for commit in $rules; do
+            if ! date=$(gh api "repos/semgrep/semgrep-rules/commits/${commit}" --jq '.commit.committer.date' </dev/null); then
+              echo "::error::semgrep-rules: could not read the commit ${commit}"
+              failed=1
+              continue
+            fi
+            age=$(( (now - $(date -u -d "$date" +%s)) / 86400 ))
+            if [ "$age" -le "$RULES_WARN_DAYS" ]; then
+              echo "semgrep-rules: the pinned commit is ${age} days old"
+              continue
+            fi
+            report semgrep-rules "Tool drift: semgrep-rules pin is more than ${RULES_WARN_DAYS} days old" \
+              "\`SEMGREP_RULES_COMMIT\` in \`.github/workflows\` pins ${commit} of ${date}. Move it to a newer commit of semgrep/semgrep-rules, and read the findings it adds before merging."
+          done
           exit "$failed"
