@@ -1,0 +1,44 @@
+---
+name: Weekly report
+
+# yamllint disable-line rule:truthy
+on:
+  workflow_call:
+    inputs:
+      failed:
+        description: Whether a job that runs weekly failed.
+        type: boolean
+        required: true
+
+permissions:
+  issues: write
+
+jobs:
+  report:
+    name: Weekly report
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    steps:
+      # Keeps one issue: opened by a failed run, closed by the next that passes.
+      - name: Open, update, or close the issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          FAILED: ${{ inputs.failed }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -eu
+          title="Weekly security checks failed"
+          open=$(gh issue list --state open --limit 100 --json number,title \
+            --jq "[.[] | select(.title == \"${title}\") | .number][0] // empty")
+          if [ "$FAILED" = true ]; then
+            if [ -n "$open" ]; then
+              gh issue comment "$open" --body "Failed again: ${RUN_URL}"
+            else
+              gh issue create --title "$title" --body "A security check of the weekly run failed: ${RUN_URL}"
+            fi
+          elif [ -n "$open" ]; then
+            gh issue close "$open" --comment "Passed: ${RUN_URL}"
+          else
+            echo "passed, and no issue is open"
+          fi

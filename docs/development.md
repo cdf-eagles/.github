@@ -26,10 +26,12 @@ The continuous integration (CI) workflow, `.github/workflows/ci.yaml`, runs on p
 |---|---|
 | Lint | The checks above |
 | Secret scan | gitleaks over the history of the checked-out commit |
-| Snyk | Fails on a high or critical issue in `ci/requirements.txt`, a scan error, or a missing `SNYK_TOKEN` |
+| Security scan | This repository's own copy of the [workflow](security-scan.md) |
+| Snyk | Weekly and by hand; fails on a high or critical issue in `ci/requirements.txt`, a scan error, or a missing `SNYK_TOKEN` |
+| Weekly report | Weekly; opens an issue when the security scan or Snyk fails |
 | Tool drift | Weekly and by hand; runs this repository's own copy of the [workflow](tool-drift.md) |
 
-`SNYK_TOKEN` is set as both an Actions and a Dependabot secret, because Dependabot's pull requests cannot read Actions secrets.
+`SNYK_TOKEN` is an Actions secret.
 
 ### Tool versions
 
@@ -39,6 +41,7 @@ The continuous integration (CI) workflow, `.github/workflows/ci.yaml`, runs on p
 | Pre-commit hooks | `.pre-commit-config.yaml` | Dependabot |
 | Actions | `.github/workflows/` | Dependabot |
 | gitleaks and the Snyk command-line tool, each with its checksum | `ci.yaml` | Hand |
+| Opengrep, OSV-Scanner, and Trivy, each with its checksum, and the commit of the Opengrep rules | `security-scan.yaml` | Hand |
 | Python | `ci.yaml` | Hand |
 
 ### Package cooldown

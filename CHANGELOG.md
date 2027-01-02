@@ -1,5 +1,12 @@
 # Changelog
 
+- 2027-01-02
+  - The Security scan workflow reads accepted Opengrep findings from `.github/opengrep-accepted.txt` too, for files that must not change. A line without a reason, or one that matches no finding, fails the job. Found internally from backlog item 933.
+  - The reusable Security scan workflow checks source code with Opengrep, dependencies with OSV-Scanner, and Dockerfiles with Trivy, on every pull request. It needs no account, so no service's test limit can stop it. This repository runs its own copy, and `docs/security-scan.md` says what it fails on, what it misses, and how to accept a finding. Found internally from backlog item 933.
+  - The Snyk job runs weekly and by hand, no longer on every pull request and push. The reusable Weekly report workflow opens an issue when the weekly Snyk job or security scan fails, and closes it when they pass again. Found internally from backlog item 933.
+  - The Tool drift workflow checks the versions of Opengrep, OSV-Scanner, Trivy, and Syft, and opens an issue when the pinned commit of the Opengrep rules is more than 90 days old. Found internally from backlog item 933.
+- 2026-12-30
+  - The workflow files are checked by arbitre v3.2.0, a maintained fork of actionlint, instead of actionlint, because actionlint has had no commit since April 2026. The checks stay the same, plus about 15 that only arbitre has. arbitre knows the Ubuntu 26.04 runner labels, so `.github/actionlint.yaml` is removed. The Tool drift workflow no longer looks up an `ACTIONLINT_VERSION` pin, because no repository has one. Until 2027-01-03, the job's hooks step accepts Python packages uploaded before 2026-12-27, because this release is less than seven days old. Found internally from backlog item 345.
 - 2026-12-25
   - Every workflow, the reusable Tool drift workflow included, runs on GitHub's Ubuntu 26.04 image instead of Ubuntu 24.04. `.github/actionlint.yaml` declares the `ubuntu-26.04` label, which actionlint v1.7.12 does not know yet. Found internally from backlog item 664.
   - Continuous integration (CI) installs no Python package released less than seven days ago, dependencies and those of pre-commit's Python hooks included, so a compromised release has a week to be found before CI runs it. Dependabot's version updates wait the same seven days, and `docs/development.md` says how to merge a security update sooner. Found internally from backlog item 861.
