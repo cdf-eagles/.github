@@ -12,11 +12,15 @@ Compared with the latest GitHub release:
 |---|---|
 | `GITLEAKS_VERSION` | gitleaks |
 | `NFPM_VERSION` | nFPM |
+| `OPENGREP_VERSION` | Opengrep |
+| `OSV_SCANNER_VERSION` | OSV-Scanner |
 | `PROMETHEUS_VERSION` | Prometheus, for its `promtool` |
 | `SNYK_VERSION` | The Snyk command-line tool |
+| `SYFT_VERSION` | Syft |
 | `TERRAFORM_DOCS_VERSION` | terraform-docs |
 | `TFLINT_VERSION` | tflint |
 | `TOFU_VERSION` | OpenTofu |
+| `TRIVY_VERSION` | Trivy |
 
 A pin in neither table on this page, other than `PHP_VERSION`, gets a warning in the run. To check it, add its tool to `upstream_of` in the workflow.
 
@@ -33,6 +37,10 @@ Compared with the pinned line's entry on [endoflife.date](https://endoflife.date
 An issue opens when the line has a newer patch release, is within 183 days of its end of life (`EOL_WARN_DAYS`), or has reached it.
 
 `PHP_VERSION` is skipped. It names the runner image's PHP, which the repository's own workflow checks.
+
+## Opengrep rules
+
+`SEMGREP_RULES_COMMIT` pins a commit of semgrep/semgrep-rules, which has no releases. An issue opens when that commit is more than 90 days old (`RULES_WARN_DAYS`).
 
 ## Failures
 
