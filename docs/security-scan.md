@@ -30,7 +30,11 @@ Require the check `Security scan / Scan` in the repository's ruleset. The input 
 
 Give each one a reason.
 
-- **Opengrep:** a comment on the line above the finding, `nosemgrep: <rule>`.
+- **Opengrep:** a comment on the line above the finding, `nosemgrep: <rule>`. For a file that must not change, a line in `.github/opengrep-accepted.txt` instead, which covers that rule in the whole file. A line that matches no finding fails the job.
+
+  ```text
+  <path> <rule> <reason>
+  ```
 - **OSV-Scanner:** an `osv-scanner.toml` beside the manifest, with an end date at most 90 days away:
 
   ```toml

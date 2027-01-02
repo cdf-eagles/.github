@@ -1,6 +1,7 @@
 # Changelog
 
 - 2027-01-02
+  - The Security scan workflow reads accepted Opengrep findings from `.github/opengrep-accepted.txt` too, for files that must not change. A line without a reason, or one that matches no finding, fails the job. Found internally from backlog item 933.
   - The reusable Security scan workflow checks source code with Opengrep, dependencies with OSV-Scanner, and Dockerfiles with Trivy, on every pull request. It needs no account, so no service's test limit can stop it. This repository runs its own copy, and `docs/security-scan.md` says what it fails on, what it misses, and how to accept a finding. Found internally from backlog item 933.
   - The Snyk job runs weekly and by hand, no longer on every pull request and push. The reusable Weekly report workflow opens an issue when the weekly Snyk job or security scan fails, and closes it when they pass again. Found internally from backlog item 933.
   - The Tool drift workflow checks the versions of Opengrep, OSV-Scanner, Trivy, and Syft, and opens an issue when the pinned commit of the Opengrep rules is more than 90 days old. Found internally from backlog item 933.
